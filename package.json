@@ -1,0 +1,19 @@
+{
+  "name": "todo-app",
+  "version": "1.0.1",
+  "description": "对话式任务管理系统",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node src/test.js",
+    "test:repeat": "node src/test_repeat.js",
+    "dev": "nodemon src/index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3",
+    "openclaw": "^2026.2.25"
+  }
+}
