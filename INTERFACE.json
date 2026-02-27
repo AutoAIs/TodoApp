@@ -1,0 +1,220 @@
+{
+  "name": "TodoApp",
+  "version": "2.0.0",
+  "description": "纯业务逻辑任务管理工具",
+  "entry": "cli.js",
+  "outputFormat": "json",
+  "commands": [
+    {
+      "name": "add",
+      "description": "添加任务",
+      "examples": [
+        "node cli.js add '明天下午3点开会 优先级高'",
+        "node cli.js add --title '开会' --due '2025-02-28 15:00' --priority 4"
+      ],
+      "args": {
+        "positional": {
+          "description": "自然语言描述（可选，与 --title 互斥）",
+          "type": "string"
+        }
+      },
+      "options": {
+        "title": { "type": "string", "description": "任务标题" },
+        "due": { "type": "string", "description": "截止时间（ISO格式或自然语言）" },
+        "priority": { "type": "integer", "range": [1, 5], "default": 3, "description": "优先级" },
+        "repeat": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"], "default": "none", "description": "重复规则" }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "object", "schema": "Task" },
+        "message": "string"
+      }
+    },
+    {
+      "name": "list",
+      "description": "列出任务",
+      "examples": [
+        "node cli.js list",
+        "node cli.js list --status pending",
+        "node cli.js list --status overdue"
+      ],
+      "options": {
+        "status": { "type": "string", "enum": ["all", "pending", "completed", "overdue", "today"], "default": "all", "description": "任务状态筛选" }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "array", "items": { "schema": "Task" } },
+        "message": "string"
+      }
+    },
+    {
+      "name": "complete",
+      "description": "完成任务",
+      "examples": [
+        "node cli.js complete 1",
+        "node cli.js complete --code '红色苹果42'"
+      ],
+      "args": {
+        "positional": {
+          "description": "任务ID（可选，与 --code 互斥）",
+          "type": "integer"
+        }
+      },
+      "options": {
+        "code": { "type": "string", "description": "任务代号" }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "object" },
+        "message": "string"
+      }
+    },
+    {
+      "name": "delete",
+      "description": "删除任务",
+      "examples": [
+        "node cli.js delete 1",
+        "node cli.js delete --code '红色苹果42'"
+      ],
+      "args": {
+        "positional": {
+          "description": "任务ID（可选，与 --code 互斥）",
+          "type": "integer|string"
+        }
+      },
+      "options": {
+        "code": { "type": "string", "description": "任务代号" }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "message": "string"
+      }
+    },
+    {
+      "name": "edit",
+      "description": "编辑任务",
+      "examples": [
+        "node cli.js edit 1 --title '新标题'",
+        "node cli.js edit 1 --due '2025-03-01 10:00'",
+        "node cli.js edit 1 --priority 5"
+      ],
+      "args": {
+        "positional": {
+          "description": "任务ID",
+          "type": "integer",
+          "required": true
+        }
+      },
+      "options": {
+        "title": { "type": "string", "description": "新标题" },
+        "due": { "type": "string", "description": "新截止时间" },
+        "priority": { "type": "integer", "range": [1, 5], "description": "新优先级" }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "object", "schema": "Task" },
+        "message": "string"
+      }
+    },
+    {
+      "name": "search",
+      "description": "搜索任务",
+      "examples": ["node cli.js search '开会'"],
+      "args": {
+        "positional": {
+          "description": "搜索关键词",
+          "type": "string",
+          "required": true
+        }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "array", "items": { "schema": "Task" } },
+        "message": "string"
+      }
+    },
+    {
+      "name": "detail",
+      "description": "查看任务详情",
+      "examples": ["node cli.js detail 1"],
+      "args": {
+        "positional": {
+          "description": "任务ID",
+          "type": "integer",
+          "required": true
+        }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "object", "schema": "Task" },
+        "message": "string"
+      }
+    },
+    {
+      "name": "check",
+      "description": "检查逾期和即将到期的任务（供Heartbeat使用）",
+      "examples": [
+        "node cli.js check",
+        "node cli.js check --hours 48"
+      ],
+      "options": {
+        "hours": { "type": "integer", "default": 24, "description": "检查未来多少小时内的任务" }
+      },
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": {
+          "type": "object",
+          "properties": {
+            "overdue": { "type": "array", "items": { "schema": "Task" }, "description": "逾期任务" },
+            "upcoming": { "type": "array", "items": { "schema": "Task" }, "description": "即将到期的任务" }
+          }
+        },
+        "message": "string"
+      }
+    },
+    {
+      "name": "repeat-tasks",
+      "description": "获取所有重复任务（供Cron管理使用）",
+      "examples": ["node cli.js repeat-tasks"],
+      "returns": {
+        "success": "boolean",
+        "command": "string",
+        "data": { "type": "array", "items": { "schema": "Task" } },
+        "message": "string"
+      }
+    }
+  ],
+  "schemas": {
+    "Task": {
+      "id": { "type": "integer", "description": "自增主键" },
+      "code": { "type": "string", "description": "唯一代号" },
+      "title": { "type": "string", "description": "任务标题" },
+      "priority": { "type": "integer", "range": [1, 5], "description": "优先级" },
+      "due_date": { "type": "string", "format": "ISO8601", "description": "截止时间（带+08:00时区）" },
+      "repeat_rule": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"], "description": "重复规则" },
+      "completed": { "type": "boolean", "description": "完成状态" },
+      "created_at": { "type": "string", "format": "ISO8601", "description": "创建时间" },
+      "updated_at": { "type": "string", "format": "ISO8601", "description": "更新时间" }
+    }
+  },
+  "integration": {
+    "heartbeat": {
+      "description": "在OpenClaw Heartbeat中使用",
+      "command": "node /Users/lfs/TodoApp/cli.js check --hours 24",
+      "parseWith": "jq"
+    },
+    "cron": {
+      "description": "OpenClaw根据返回数据创建Cron",
+      "repeatTasksCommand": "node /Users/lfs/TodoApp/cli.js repeat-tasks",
+      "reminderLogic": "OpenClaw根据due_date计算提醒时间并创建Cron"
+    }
+  }
+}

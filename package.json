@@ -1,19 +1,22 @@
 {
   "name": "todo-app",
-  "version": "1.0.1",
-  "description": "对话式任务管理系统",
-  "main": "src/index.js",
+  "version": "2.0.0",
+  "description": "纯业务逻辑任务管理工具 - 通过 CLI 调用",
+  "main": "cli.js",
+  "bin": {
+    "todo": "cli.js"
+  },
   "scripts": {
-    "start": "node src/index.js",
-    "test": "node src/test.js",
-    "test:repeat": "node src/test_repeat.js",
-    "dev": "nodemon src/index.js"
+    "cli": "node cli.js",
+    "check": "node check_reminders.js"
   },
   "dependencies": {
     "better-sqlite3": "^9.4.3"
   },
-  "devDependencies": {
-    "nodemon": "^3.0.3",
-    "openclaw": "^2026.2.25"
-  }
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["todo", "cli", "task", "productivity"],
+  "author": "",
+  "license": "MIT"
 }
